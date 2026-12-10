@@ -201,6 +201,10 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: "rustfmt"
 
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: lg-windows-x64
+
       - name: Setup vcpkg with GitHub Actions binary cache
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
@@ -326,6 +330,7 @@ jobs:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         shell: bash
         run: |
+          chmod +x ./flutter/build_android_deps.sh ./flutter/ndk_arm64.sh
           if ! ./flutter/build_android_deps.sh "arm64-v8a"; then
             find "${VCPKG_ROOT}/" -name "*.log" -exec sh -c 'echo "$1:"; cat "$1"' _ {} \;
             exit 1
@@ -343,12 +348,17 @@ jobs:
           targets: aarch64-linux-android
           components: "rustfmt"
 
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: lg-android-arm64
+
       - name: Build RustDesk Android library
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           cargo install cargo-ndk --version ${{ env.CARGO_NDK_VERSION }} --locked
+          chmod +x ./flutter/ndk_arm64.sh
           ./flutter/ndk_arm64.sh
           mkdir -p ./flutter/android/app/src/main/jniLibs/arm64-v8a
           cp ${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so ./flutter/android/app/src/main/jniLibs/arm64-v8a/
@@ -377,7 +387,7 @@ jobs:
   build-macos-arm64:
     name: build macOS arm64
     needs: [generate-bridge, flutter-check]
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -433,6 +443,10 @@ jobs:
           targets: aarch64-apple-darwin
           components: "rustfmt"
 
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: lg-macos-arm64
+
       - name: Setup vcpkg with GitHub Actions binary cache
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
@@ -466,7 +480,8 @@ jobs:
           sed -i -e "s/osx_minimum_system_version = \"[0-9]*.[0-9]*\"/osx_minimum_system_version = \"${MIN_MACOS_VERSION}\"/" Cargo.toml
           sed -i -e "s/MACOSX_DEPLOYMENT_TARGET = [0-9]*.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = ${MIN_MACOS_VERSION};/" flutter/macos/Runner.xcodeproj/project.pbxproj
           export MACOSX_DEPLOYMENT_TARGET="${MIN_MACOS_VERSION}"
-          ./build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
+          chmod +x ./build.py
+          python3 ./build.py --flutter --hwcodec --unix-file-copy-paste --screencapturekit
 
       - name: Upload macOS arm64 app
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -478,7 +493,7 @@ jobs:
   build-ios-unsigned:
     name: build iOS unsigned
     needs: [generate-bridge, flutter-check]
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -542,6 +557,10 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           targets: aarch64-apple-ios
           components: "rustfmt"
+
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: lg-ios-arm64
 
       - name: Build RustDesk iOS library
         run: |
@@ -655,6 +674,10 @@ jobs:
           targets: x86_64-unknown-linux-gnu
           components: "rustfmt"
 
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2
+        with:
+          prefix-key: lg-linux-x64
+
       - name: Setup vcpkg with GitHub Actions binary cache
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
@@ -686,6 +709,7 @@ jobs:
         env:
           DEB_ARCH: amd64
         run: |
+          chmod 0755 res/DEBIAN/preinst res/DEBIAN/postinst res/DEBIAN/prerm res/DEBIAN/postrm
           python3 ./build.py --flutter --hwcodec --unix-file-copy-paste
 
       - name: Upload Linux x64 deb
