@@ -41,6 +41,13 @@ subprojects {
             project.android.namespace = legacyNamespace
         }
     }
+    if (project.name == 'uni_links') {
+        project.plugins.withId('com.android.library') {
+            project.android.sourceSets.main.java.srcDirs = [
+                new File(rootProject.projectDir, 'patches/uni_links/src/main/java')
+            ]
+        }
+    }
     def kotlinJvmTarget = java8KotlinJvmTargets[project.name]
     if (kotlinJvmTarget != null) {
         configureKotlinJvmTarget(project, kotlinJvmTarget)

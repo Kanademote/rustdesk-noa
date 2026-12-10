@@ -390,8 +390,8 @@ jobs:
 
   build-macos-arm64:
     name: build macOS arm64
-    needs: [generate-bridge, flutter-check, build-ios-unsigned]
-    runs-on: macos-15
+    needs: [generate-bridge, flutter-check]
+    runs-on: macos-26
     steps:
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
