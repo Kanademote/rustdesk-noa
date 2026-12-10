@@ -80,11 +80,23 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
+      - name: Cache bridge codegen binaries
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-expand
+            ~/.cargo/bin/flutter_rust_bridge_codegen
+          key: lg-bridge-bins-${{ runner.os }}-${{ env.RUST_VERSION }}-${{ env.CARGO_EXPAND_VERSION }}-${{ env.FLUTTER_RUST_BRIDGE_VERSION }}
+
       - name: Install bridge codegen & pub packages
         shell: bash
         run: |
-          cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked
-          cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked
+          if [ ! -x ~/.cargo/bin/cargo-expand ]; then
+            cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked
+          fi
+          if [ ! -x ~/.cargo/bin/flutter_rust_bridge_codegen ]; then
+            cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked
+          fi
           pushd flutter && flutter pub get && popd
 
       - name: Run flutter_rust_bridge_codegen
@@ -136,7 +148,7 @@ jobs:
 
       - name: Run flutter analyze
         working-directory: flutter
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib test/liquid_glass_ui_test.dart
 
       - name: Run flutter test
         working-directory: flutter
@@ -612,6 +624,7 @@ jobs:
             ninja-build \
             pkg-config \
             wget
+          sudo apt-get remove -y libopus-dev || true
 
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4

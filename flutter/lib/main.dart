@@ -148,7 +148,7 @@ void runMainApp(bool startService) async {
   }
   await Future.wait([gFFI.abModel.loadCache(), gFFI.groupModel.loadCache()]);
   gFFI.userModel.refreshCurrentUser();
-  runApp(const LiquidGlassAppWrapper(child: App()));
+  runApp(LiquidGlassAppWrapper(child: App()));
 
   bool? alwaysOnTop;
   if (isDesktop) {
@@ -188,7 +188,7 @@ void runMobileApp() async {
   draggablePositions.load();
   await Future.wait([gFFI.abModel.loadCache(), gFFI.groupModel.loadCache()]);
   gFFI.userModel.refreshCurrentUser();
-  runApp(const LiquidGlassAppWrapper(child: App()));
+  runApp(LiquidGlassAppWrapper(child: App()));
   await initUniLinks();
 }
 
