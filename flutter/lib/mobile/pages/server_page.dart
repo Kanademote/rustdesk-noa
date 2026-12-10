@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/mobile/widgets/dialog.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
@@ -21,7 +23,7 @@ class ServerPage extends StatefulWidget implements PageShape {
   final title = translate("Share screen");
 
   @override
-  final icon = const Icon(Icons.mobile_screen_share);
+  final icon = const Icon(CupertinoIcons.radiowaves_left);
 
   @override
   final appBarActions = (!bind.isDisableSettings() &&
@@ -210,13 +212,17 @@ class _ServerPageState extends State<ServerPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
+                        SizedBox(
+                            height: MediaQuery.paddingOf(context).top + 56),
                         buildPresetPasswordWarningMobile(),
                         gFFI.serverModel.isStart
                             ? ServerInfo()
                             : ServiceNotRunningNotification(),
                         const ConnectionManager(),
                         const PermissionChecker(),
-                        SizedBox.fromSize(size: const Size(0, 15.0)),
+                        SizedBox(
+                            height:
+                                MediaQuery.paddingOf(context).bottom + 108),
                       ],
                     ),
                   ),
@@ -884,17 +890,12 @@ class PaddingCard extends StatelessWidget {
     }
     return SizedBox(
         width: double.maxFinite,
-        child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
-          ),
-          margin: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 0),
-          child: Padding(
-            padding:
-                const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
-            child: Column(
-              children: children,
-            ),
+        child: LiquidGlassSurfaceCard(
+          borderRadius: 24,
+          margin: const EdgeInsets.fromLTRB(14.0, 10.0, 14.0, 0),
+          padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 20.0),
+          child: Column(
+            children: children,
           ),
         ));
   }

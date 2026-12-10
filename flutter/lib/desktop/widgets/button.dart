@@ -48,7 +48,8 @@ class _ButtonState extends State<Button> {
               constraints: BoxConstraints(
                 minWidth: widget.minWidth ?? 70.0,
               ),
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
                 padding: EdgeInsets.all(widget.padding ?? 4.5),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -66,7 +67,7 @@ class _ButtonState extends State<Button> {
                                 ? widget.borderColor ?? MyTheme.border
                                 : MyTheme.button),
                   ),
-                  borderRadius: BorderRadius.circular(widget.radius ?? 5),
+                  borderRadius: BorderRadius.circular(widget.radius ?? 14),
                 ),
                 child: Text(
                   translate(
@@ -126,7 +127,8 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
           onTapCancel: () => pressed.value = false,
           onHover: (value) => hover.value = value,
           onTap: widget.onTap,
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
             width: widget.width,
             padding: EdgeInsets.all(widget.padding ?? 4.5),
             alignment: Alignment.center,
@@ -143,7 +145,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
                             ? widget.borderColor ?? MyTheme.border
                             : MyTheme.button),
               ),
-              borderRadius: BorderRadius.circular(widget.radius ?? 5),
+              borderRadius: BorderRadius.circular(widget.radius ?? 14),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/common/widgets/keyboard_shortcuts/page_body.dart';
@@ -28,9 +30,9 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
 
-const double _kTabWidth = 200;
+const double _kTabWidth = 216;
 const double _kTabHeight = 42;
-const double _kCardFixedWidth = 540;
+const double _kCardFixedWidth = 560;
 const double _kCardLeftMargin = 15;
 const double _kContentHMargin = 15;
 const double _kContentHSubMargin = _kContentHMargin + 33;
@@ -277,30 +279,35 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
   Widget build(BuildContext context) {
     super.build(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
-      body: _buildBlock(
-        children: <Widget>[
-          SizedBox(
-            width: _kTabWidth,
-            child: Column(
-              children: [
-                _header(context),
-                Flexible(child: _listView(tabs: _settingTabs())),
-              ],
-            ),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Container(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: PageView(
-                controller: controller,
-                physics: NeverScrollableScrollPhysics(),
-                children: _children(),
+      backgroundColor: Colors.transparent,
+      body: LiquidGlassBackdrop(
+        child: _buildBlock(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+              child: LiquidGlassChromePlatter(
+                width: _kTabWidth,
+                borderRadius: 22.0,
+                child: Column(
+                  children: [
+                    _header(context),
+                    Flexible(child: _listView(tabs: _settingTabs())),
+                  ],
+                ),
               ),
             ),
-          )
-        ],
+            Expanded(
+              child: Container(
+                color: Colors.transparent,
+                child: PageView(
+                  controller: controller,
+                  physics: NeverScrollableScrollPhysics(),
+                  children: _children(),
+                ),
+              ),
+            )
+          ],
+        ),
       ),
     );
   }
@@ -355,10 +362,18 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
   Widget _listItem({required _TabInfo tab}) {
     return Obx(() {
       bool selected = tab.key == selectedTab.value;
-      return SizedBox(
+      return Container(
         width: _kTabWidth,
         height: _kTabHeight,
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        decoration: BoxDecoration(
+          color: selected
+              ? LiquidGlassPalette.activePillBg(context)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: InkWell(
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             if (selectedTab.value != tab.key) {
               int index = DesktopSettingPage.tabKeys.indexOf(tab.key);
@@ -370,21 +385,16 @@ class _DesktopSettingPageState extends State<DesktopSettingPage>
             selectedTab.value = tab.key;
           },
           child: Row(children: [
-            Container(
-              width: 4,
-              height: _kTabHeight * 0.7,
-              color: selected ? _accentColor : null,
-            ),
             Icon(
               selected ? tab.selected : tab.unselected,
               color: selected ? _accentColor : null,
               size: 20,
-            ).marginOnly(left: 13, right: 10),
+            ).marginOnly(left: 14, right: 10),
             Text(
               translate(tab.label),
               style: TextStyle(
                   color: selected ? _accentColor : null,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   fontSize: _kContentFontSize),
             ),
           ]),
@@ -2726,7 +2736,10 @@ Widget _Card(
       Flexible(
         child: SizedBox(
           width: _kCardFixedWidth,
-          child: Card(
+          child: LiquidGlassSurfaceCard(
+            borderRadius: 22,
+            margin: const EdgeInsets.only(left: _kCardLeftMargin, top: 14),
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 14),
             child: Column(
               children: [
                 Row(
@@ -2737,16 +2750,17 @@ Widget _Card(
                       textAlign: TextAlign.start,
                       style: const TextStyle(
                         fontSize: _kTitleFontSize,
+                        fontWeight: FontWeight.w600,
                       ),
                     )),
                     ...?title_suffix
                   ],
-                ).marginOnly(left: _kContentHMargin, top: 10, bottom: 10),
+                ).marginOnly(left: _kContentHMargin, top: 4, bottom: 10),
                 ...children
-                    .map((e) => e.marginOnly(top: 4, right: _kContentHMargin)),
+                    .map((e) => e.marginOnly(top: 6, right: _kContentHMargin)),
               ],
-            ).marginOnly(bottom: 10),
-          ).marginOnly(left: _kCardLeftMargin, top: 15),
+            ),
+          ),
         ),
       ),
     ],
@@ -2803,10 +2817,13 @@ Widget _OptionCheckBox(
     child: Obx(
       () => Row(
         children: [
-          Checkbox(
-                  value: ref.value,
-                  onChanged: enabled && !isOptFixed ? onChanged : null)
-              .marginOnly(right: 5),
+          GlassSwitch(
+            width: 48,
+            height: 24,
+            value: ref.value,
+            activeColor: LiquidGlassPalette.accent(context),
+            onChanged: enabled && !isOptFixed ? (v) => onChanged(v) : null,
+          ).marginOnly(right: 10),
           Offstage(
             offstage: !ref.value || checkedIcon == null,
             child: checkedIcon?.marginOnly(right: 5),
@@ -3107,7 +3124,10 @@ Widget _lock(
           Flexible(
             child: SizedBox(
               width: _kCardFixedWidth,
-              child: Card(
+              child: LiquidGlassSurfaceCard(
+                borderRadius: 22,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                margin: const EdgeInsets.only(left: _kCardLeftMargin, top: 10),
                 child: ElevatedButton(
                   child: SizedBox(
                       height: 25,
@@ -3131,9 +3151,9 @@ Widget _lock(
                       checkUnlockPinDialog(unlockPin, onUnlock);
                     }
                   },
-                ).marginSymmetric(horizontal: 2, vertical: 4),
-              ).marginOnly(left: _kCardLeftMargin),
-            ).marginOnly(top: 10),
+                ),
+              ),
+            ),
           ),
         ],
       ));

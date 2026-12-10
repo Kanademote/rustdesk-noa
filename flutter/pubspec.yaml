@@ -19,13 +19,15 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.5.3+71
 
 environment:
-  sdk: '^3.1.0'
+  sdk: '^3.5.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  cupertino_icons: ^1.0.8
+  liquid_glass_widgets: ^1.27.0
 
   ffi: ^2.1.0
   path_provider: ^2.1.1
@@ -110,10 +112,10 @@ dependencies:
   pull_down_button: ^0.9.3
   device_info_plus: ^9.1.0
   qr_flutter: ^4.1.0
-  extended_text: 14.0.0
+  extended_text: 15.0.2
   xterm: 4.0.0
   sqflite: 2.2.0
-  google_fonts: ^6.2.1
+  google_fonts: ^8.1.0
   vector_math: ^2.1.4
 
 dev_dependencies:

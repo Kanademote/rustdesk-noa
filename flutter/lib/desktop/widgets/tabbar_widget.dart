@@ -7,6 +7,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide TabBarTheme;
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/pages/view_camera_page.dart';
@@ -528,7 +529,7 @@ class _DesktopTabState extends State<DesktopTab>
         if (stateGlobal.showTabBar.isTrue &&
             !(kUseCompatibleUiMode && isHideSingleItem())) {
           final showBottomDivider = _showTabBarBottomDivider(tabType);
-          return SizedBox(
+          final barContent = SizedBox(
             height: _kTabBarHeight,
             child: Column(
               children: [
@@ -538,10 +539,25 @@ class _DesktopTabState extends State<DesktopTab>
                   child: _buildBar(),
                 ),
                 if (showBottomDivider)
-                  const Divider(
+                  Divider(
                     height: 1,
+                    color: LiquidGlassPalette.hairline(context),
                   ),
               ],
+            ),
+          );
+          if (tabType == DesktopTabType.remoteScreen) {
+            return barContent;
+          }
+          return ClipRect(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: LiquidGlassPalette.barSurface(context),
+                ),
+                child: barContent,
+              ),
             ),
           );
         } else {
@@ -1172,44 +1188,53 @@ class _TabState extends State<_Tab> with RestorationMixin {
                     border: Border(
                       bottom: BorderSide(
                         color: widget.selectedBorderColor!,
-                        width: 1,
+                        width: 1.5,
                       ),
                     ),
                   )
                 : null,
-            child: Container(
-              color: isSelected
+            child: Obx(() {
+              final pillColor = isSelected
                   ? widget.selectedTabBackgroundColor
-                  : widget.unSelectedTabBackgroundColor,
-              child: Row(
-                children: [
-                  SizedBox(
-                      // _kTabBarHeight also displays normally
-                      height: _showTabBarBottomDivider(widget.tabType)
-                          ? _kTabBarHeight - 1
-                          : _kTabBarHeight,
-                      child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            _buildTabContent(),
-                            Obx((() => _CloseButton(
-                                  visible: hover.value && widget.closable,
-                                  tabSelected: isSelected,
-                                  onClose: () => widget.onClose(),
-                                )))
-                          ])).paddingOnly(left: 10, right: 5),
-                  Offstage(
-                    offstage: !showDivider,
-                    child: VerticalDivider(
-                      width: 1,
-                      indent: _kDividerIndent,
-                      endIndent: _kDividerIndent,
-                      color: MyTheme.tabbar(context).dividerColor,
-                    ),
-                  )
-                ],
-              ),
-            )),
+                  : (hover.value
+                      ? LiquidGlassPalette.hoverPillBg(context)
+                      : widget.unSelectedTabBackgroundColor);
+              return Container(
+                margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                decoration: BoxDecoration(
+                  color: pillColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
+                        // _kTabBarHeight also displays normally
+                        height: _showTabBarBottomDivider(widget.tabType)
+                            ? _kTabBarHeight - 9
+                            : _kTabBarHeight - 8,
+                        child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              _buildTabContent(),
+                              Obx((() => _CloseButton(
+                                    visible: hover.value && widget.closable,
+                                    tabSelected: isSelected,
+                                    onClose: () => widget.onClose(),
+                                  )))
+                            ])).paddingOnly(left: 10, right: 5),
+                    Offstage(
+                      offstage: !showDivider,
+                      child: VerticalDivider(
+                        width: 1,
+                        indent: _kDividerIndent,
+                        endIndent: _kDividerIndent,
+                        color: MyTheme.tabbar(context).dividerColor,
+                      ),
+                    )
+                  ],
+                ),
+              );
+            })),
       ),
     );
   }
@@ -1469,28 +1494,28 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
       required this.selectedTabBackgroundColor});
 
   static const light = TabbarTheme(
-      selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 162, 203, 241),
+      selectedTabIconColor: LiquidGlassPalette.accentLight,
+      unSelectedTabIconColor: Color.fromARGB(255, 142, 188, 240),
       selectedTextColor: Colors.black,
-      unSelectedTextColor: Color.fromARGB(255, 112, 112, 112),
+      unSelectedTextColor: Color.fromARGB(255, 110, 114, 124),
       selectedIconColor: Color.fromARGB(255, 26, 26, 26),
       unSelectedIconColor: Color.fromARGB(255, 96, 96, 96),
-      dividerColor: Color.fromARGB(255, 238, 238, 238),
-      hoverColor: Colors.white54,
-      closeHoverColor: Colors.white,
-      selectedTabBackgroundColor: Colors.white54);
+      dividerColor: Color(0x18000000),
+      hoverColor: Color(0x14007AFF),
+      closeHoverColor: Color(0xCCFFFFFF),
+      selectedTabBackgroundColor: Color(0x1F007AFF));
 
   static const dark = TabbarTheme(
-      selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),
+      selectedTabIconColor: LiquidGlassPalette.accentDark,
+      unSelectedTabIconColor: Color.fromARGB(255, 76, 128, 194),
       selectedTextColor: Colors.white,
-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
-      hoverColor: Colors.black26,
-      closeHoverColor: Colors.black,
-      selectedTabBackgroundColor: Colors.black26);
+      unSelectedTextColor: Color.fromARGB(255, 178, 184, 198),
+      selectedIconColor: Color.fromARGB(255, 210, 214, 224),
+      unSelectedIconColor: Color.fromARGB(255, 245, 245, 250),
+      dividerColor: Color(0x24FFFFFF),
+      hoverColor: Color(0x20FFFFFF),
+      closeHoverColor: Color(0xCC1C1C1E),
+      selectedTabBackgroundColor: Color(0x2E0A84FF));
 
   @override
   ThemeExtension<TabbarTheme> copyWith({

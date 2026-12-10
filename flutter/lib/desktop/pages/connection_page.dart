@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -113,16 +114,28 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              height: 8,
-              width: 8,
+              height: 9,
+              width: 9,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(5),
                 color: _svcStopped.value ||
                         stateGlobal.svcStatus.value == SvcStatus.connecting
                     ? kColorWarn
                     : (stateGlobal.svcStatus.value == SvcStatus.ready
-                        ? Color.fromARGB(255, 50, 190, 166)
-                        : Color.fromARGB(255, 224, 79, 95)),
+                        ? const Color(0xFF34C759)
+                        : const Color(0xFFFF3B30)),
+                boxShadow: [
+                  BoxShadow(
+                    color: (_svcStopped.value ||
+                            stateGlobal.svcStatus.value == SvcStatus.connecting
+                        ? kColorWarn
+                        : (stateGlobal.svcStatus.value == SvcStatus.ready
+                            ? const Color(0x6634C759)
+                            : const Color(0x66FF3B30))),
+                    blurRadius: 6,
+                    spreadRadius: 1,
+                  ),
+                ],
               ),
             ).marginSymmetric(horizontal: em),
             Container(
@@ -139,6 +152,17 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
     return Container(
       height: height,
+      decoration: isIncomingOnly
+          ? null
+          : BoxDecoration(
+              color: LiquidGlassPalette.barSurface(context),
+              border: Border(
+                top: BorderSide(
+                  color: LiquidGlassPalette.hairline(context),
+                  width: 0.7,
+                ),
+              ),
+            ),
       child: Obx(() => isIncomingOnly
           ? Column(
               children: [
@@ -313,13 +337,11 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Flexible(child: _buildRemoteIDTextField(context)),
               ],
-            ).marginOnly(top: 22),
-            SizedBox(height: 12),
-            Divider().paddingOnly(right: 12),
+            ).marginOnly(top: 18),
+            const SizedBox(height: 12),
             Expanded(child: PeerTabPage()),
           ],
         ).paddingOnly(left: 12.0)),
-        if (!isOutgoingOnly) const Divider(height: 1),
         if (!isOutgoingOnly) OnlineStatusWidget()
       ],
     );
@@ -376,12 +398,10 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
-    var w = Container(
-      width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+    var w = LiquidGlassSurfaceCard(
+      width: 380,
+      borderRadius: 22,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       child: Ink(
         child: Column(
           children: [
@@ -511,9 +531,11 @@ class _ConnectionPageState extends State<ConnectionPage>
                             ],
                           ),
                           child: ClipRRect(
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(16),
                               child: Material(
-                                elevation: 4,
+                                elevation: 8,
+                                color:
+                                    LiquidGlassPalette.solidCardFill(context),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(
                                     maxHeight: maxHeight,
@@ -562,11 +584,13 @@ class _ConnectionPageState extends State<ConnectionPage>
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  height: 28.0,
-                  width: 28.0,
+                  height: 30.0,
+                  width: 30.0,
                   decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                    borderRadius: BorderRadius.circular(8),
+                    color: LiquidGlassPalette.inputWellFill(context),
+                    border: Border.all(
+                        color: LiquidGlassPalette.hairline(context)),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                   child: Center(
                     child: StatefulBuilder(

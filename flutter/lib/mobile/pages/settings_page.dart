@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,7 +32,7 @@ class SettingsPage extends StatefulWidget implements PageShape {
   final title = translate("Settings");
 
   @override
-  final icon = Icon(Icons.settings);
+  final icon = const Icon(CupertinoIcons.gear_alt_fill);
 
   @override
   final appBarActions = bind.isDisableSettings() ? [] : [ScanButton()];
@@ -734,6 +737,13 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
+      platform: DevicePlatform.iOS,
+      lightTheme: liquidGlassSettingsLightTheme(context),
+      darkTheme: liquidGlassSettingsDarkTheme(context),
+      contentPadding: EdgeInsetsDirectional.only(
+        top: MediaQuery.paddingOf(context).top + 52,
+        bottom: MediaQuery.paddingOf(context).bottom + 108,
+      ),
       sections: [
         customClientSection,
         if (!bind.isDisableAccount())
@@ -1267,15 +1277,26 @@ class __DisplayPageState extends State<_DisplayPage> {
       if (h265) _RadioEntry('H265', 'h265')
     ];
     RxBool showCustomImageQuality = false.obs;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios)),
+    return GlassScaffold(
+      background: const LiquidGlassBackdrop(),
+      backgroundColor: LiquidGlassPalette.backdropBase(context),
+      extendBody: false,
+      appBar: GlassAppBar(
+        leading: GlassIconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(CupertinoIcons.back),
+          size: 38,
+        ),
         title: Text(translate('Display Settings')),
         centerTitle: true,
       ),
-      body: SettingsList(sections: [
+      body: Material(
+        type: MaterialType.transparency,
+        child: SettingsList(
+          platform: DevicePlatform.iOS,
+          lightTheme: liquidGlassSettingsLightTheme(context),
+          darkTheme: liquidGlassSettingsDarkTheme(context),
+          sections: [
         SettingsSection(
           tiles: [
             _getPopupDialogRadioEntry(
@@ -1338,7 +1359,9 @@ class __DisplayPageState extends State<_DisplayPage> {
           tiles:
               otherDefaultSettings().map((e) => otherRow(e.$1, e.$2)).toList(),
         ),
-      ]),
+      ],
+        ),
+      ),
     );
   }
 
@@ -1374,13 +1397,22 @@ class __ManageTrustedDevicesState extends State<_ManageTrustedDevices> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    return GlassScaffold(
+      background: const LiquidGlassBackdrop(),
+      backgroundColor: LiquidGlassPalette.backdropBase(context),
+      extendBody: false,
+      appBar: GlassAppBar(
+        leading: GlassIconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(CupertinoIcons.back),
+          size: 38,
+        ),
         title: Text(translate('Manage trusted devices')),
         centerTitle: true,
         actions: [
-          Obx(() => IconButton(
-              icon: Icon(Icons.delete, color: Colors.white),
+          Obx(() => GlassIconButton(
+              icon: const Icon(CupertinoIcons.delete),
+              size: 38,
               onPressed: selectedDevices.isEmpty
                   ? null
                   : () {
@@ -1389,19 +1421,22 @@ class __ManageTrustedDevicesState extends State<_ManageTrustedDevices> {
                     }))
         ],
       ),
-      body: FutureBuilder(
-          future: TrustedDevice.get(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            }
-            final devices = snapshot.data as List<TrustedDevice>;
-            trustedDevices = devices.obs;
-            return trustedDevicesTable(trustedDevices, selectedDevices);
-          }),
+      body: Material(
+        type: MaterialType.transparency,
+        child: FutureBuilder(
+            future: TrustedDevice.get(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('Error: ${snapshot.error}'));
+              }
+              final devices = snapshot.data as List<TrustedDevice>;
+              trustedDevices = devices.obs;
+              return trustedDevicesTable(trustedDevices, selectedDevices);
+            }),
+      ),
     );
   }
 }

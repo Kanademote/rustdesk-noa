@@ -1,8 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/mobile/pages/server_page.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../../common.dart';
 import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
@@ -72,24 +75,22 @@ class HomePageState extends State<HomePage> {
           }
           return false;
         },
-        child: Scaffold(
-          // backgroundColor: MyTheme.grayBg,
-          appBar: AppBar(
+        child: GlassScaffold(
+          background: const LiquidGlassBackdrop(),
+          backgroundColor: LiquidGlassPalette.backdropBase(context),
+          extendBody: !isChatPageCurrentTab,
+          appBar: GlassAppBar(
             centerTitle: true,
             title: appTitle(),
             actions: _pages.elementAt(_selectedIndex).appBarActions,
           ),
-          bottomNavigationBar: BottomNavigationBar(
+          bottomBar: GlassTabBar.bottom(
             key: navigationBarKey,
-            items: _pages
-                .map((page) =>
-                    BottomNavigationBarItem(icon: page.icon, label: page.title))
+            tabs: _pages
+                .map((page) => GlassTab(icon: page.icon, label: page.title))
                 .toList(),
-            currentIndex: _selectedIndex,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: MyTheme.accent, //
-            unselectedItemColor: MyTheme.darkGray,
-            onTap: (index) => setState(() {
+            selectedIndex: _selectedIndex,
+            onTabSelected: (index) => setState(() {
               // close chat overlay when go chat page
               if (_selectedIndex != index) {
                 _selectedIndex = index;
@@ -102,7 +103,10 @@ class HomePageState extends State<HomePage> {
               }
             }),
           ),
-          body: _pages.elementAt(_selectedIndex),
+          body: Material(
+            type: MaterialType.transparency,
+            child: _pages.elementAt(_selectedIndex),
+          ),
         ));
   }
 
@@ -162,14 +166,19 @@ class WebHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     stateGlobal.isInMainPage = true;
     handleUnilink(context);
-    return Scaffold(
-      // backgroundColor: MyTheme.grayBg,
-      appBar: AppBar(
+    return GlassScaffold(
+      background: const LiquidGlassBackdrop(),
+      backgroundColor: LiquidGlassPalette.backdropBase(context),
+      extendBody: false,
+      appBar: GlassAppBar(
         centerTitle: true,
         title: Text("${bind.mainGetAppNameSync()} (Preview)"),
         actions: connectionPage.appBarActions,
       ),
-      body: connectionPage,
+      body: Material(
+        type: MaterialType.transparency,
+        child: connectionPage,
+      ),
     );
   }
 

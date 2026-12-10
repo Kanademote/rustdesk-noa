@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:auto_size_text_field/auto_size_text_field.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
@@ -23,7 +26,7 @@ class ConnectionPage extends StatefulWidget implements PageShape {
   ConnectionPage({Key? key, required this.appBarActions}) : super(key: key);
 
   @override
-  final icon = const Icon(Icons.connected_tv);
+  final icon = const Icon(CupertinoIcons.desktopcomputer);
 
   @override
   final title = translate("Connection");
@@ -80,17 +83,23 @@ class _ConnectionPageState extends State<ConnectionPage> {
   @override
   Widget build(BuildContext context) {
     Provider.of<FfiModel>(context);
+    final topInset = isWeb ? 4.0 : MediaQuery.paddingOf(context).top + 54.0;
+    final bottomInset = isWeb ? 0.0 : MediaQuery.paddingOf(context).bottom + 96.0;
     return CustomScrollView(
       slivers: [
         SliverList(
             delegate: SliverChildListDelegate([
+          SizedBox(height: topInset),
           if (!bind.isCustomClient() && !isIOS)
             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
           _buildRemoteIDTextField(),
         ])),
         SliverFillRemaining(
           hasScrollBody: true,
-          child: PeerTabPage(),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: PeerTabPage(),
+          ),
         )
       ],
     ).marginOnly(top: 2, left: 10, right: 10);
@@ -149,20 +158,17 @@ class _ConnectionPageState extends State<ConnectionPage> {
   /// Search for a peer and connect to it if the id exists.
   Widget _buildRemoteIDTextField() {
     final w = SizedBox(
-      height: 84,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.all(Radius.circular(13)),
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.only(left: 16, right: 16),
-                  child: RawAutocomplete<Peer>(
+      height: 88,
+      child: LiquidGlassSurfaceCard(
+        borderRadius: 24,
+        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.only(left: 10, right: 10),
+                child: RawAutocomplete<Peer>(
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       if (textEditingValue.text == '') {
                         _autocompleteOpts = const Iterable<Peer>.empty();
@@ -290,9 +296,11 @@ class _ConnectionPageState extends State<ConnectionPage> {
                                 ],
                               ),
                               child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(5),
+                                  borderRadius: BorderRadius.circular(18),
                                   child: Material(
-                                      elevation: 4,
+                                      elevation: 8,
+                                      color:
+                                          LiquidGlassPalette.solidCardFill(context),
                                       child: ConstrainedBox(
                                           constraints: BoxConstraints(
                                             maxHeight: maxHeight,
@@ -334,19 +342,20 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         },
                         icon: Icon(Icons.clear, color: MyTheme.darkGray)),
                   )),
-              SizedBox(
-                width: 60,
-                height: 60,
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_forward,
-                      color: MyTheme.darkGray, size: 45),
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: GlassIconButton(
+                  icon: const Icon(CupertinoIcons.arrow_right),
+                  style: GlassButtonStyle.prominent,
+                  size: 46,
+                  iconSize: 22,
+                  semanticLabel: translate('Connect'),
                   onPressed: onConnect,
                 ),
               ),
             ],
           ),
         ),
-      ),
     );
     final child = Column(children: [
       if (isWebDesktop)

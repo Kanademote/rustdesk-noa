@@ -4,6 +4,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/address_book.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/liquid_glass_ui.dart';
 import 'package:flutter_hbb/common/widgets/my_group.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
 import 'package:flutter_hbb/common/widgets/peer_card.dart';
@@ -146,17 +147,16 @@ class _PeerTabPageState extends State<PeerTabPage>
         children: model.visibleEnabledOrderedIndexs.map((t) {
           final selected = model.currentTab == t;
           final color = selected
-              ? MyTheme.tabbar(context).selectedTextColor
+              ? LiquidGlassPalette.accent(context)
               : MyTheme.tabbar(context).unSelectedTextColor
-            ?..withOpacity(0.5);
+            ?..withOpacity(0.6);
           final hover = false.obs;
-          final deco = BoxDecoration(
-              color: Theme.of(context).colorScheme.background,
-              borderRadius: BorderRadius.circular(6));
-          final decoBorder = BoxDecoration(
-              border: Border(
-            bottom: BorderSide(width: 2, color: color!),
-          ));
+          final hoverDeco = BoxDecoration(
+              color: LiquidGlassPalette.hoverPillBg(context),
+              borderRadius: BorderRadius.circular(14));
+          final activeDeco = BoxDecoration(
+              color: LiquidGlassPalette.activePillBg(context),
+              borderRadius: BorderRadius.circular(14));
           counter += 1;
           return ReorderableDragStartListener(
               key: ValueKey(t),
@@ -166,13 +166,16 @@ class _PeerTabPageState extends State<PeerTabPage>
                     message: model.tabTooltip(t),
                     onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
                     child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        decoration: (hover.value
-                            ? (selected ? decoBorder : deco)
-                            : (selected ? decoBorder : null)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 4, vertical: 2),
+                        decoration: selected
+                            ? activeDeco
+                            : (hover.value ? hoverDeco : null),
                         child: Icon(model.tabIcon(t), color: color)
                             .paddingSymmetric(horizontal: 4),
-                      ).paddingSymmetric(horizontal: 4),
+                      ).paddingSymmetric(horizontal: 3),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
                           : () async {
@@ -723,10 +726,14 @@ class _PeerSearchBarState extends State<PeerSearchBar> {
           extentOffset: peerSearchTextController.value.text.length);
     });
     return Obx(() => Container(
-          width: stateGlobal.isPortrait.isTrue ? 120 : 140,
+          width: stateGlobal.isPortrait.isTrue ? 120 : 148,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.background,
-            borderRadius: BorderRadius.circular(6),
+            color: LiquidGlassPalette.inputWellFill(context),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: LiquidGlassPalette.hairline(context),
+              width: 0.7,
+            ),
           ),
           child: Row(
             children: [
@@ -994,8 +1001,8 @@ class RefreshWidgetState extends State<RefreshWidget> {
   @override
   Widget build(BuildContext context) {
     final deco = BoxDecoration(
-      color: Theme.of(context).colorScheme.background,
-      borderRadius: BorderRadius.circular(6),
+      color: LiquidGlassPalette.hoverPillBg(context),
+      borderRadius: BorderRadius.circular(10),
     );
     return AnimatedRotation(
         turns: turns,
@@ -1036,8 +1043,8 @@ Widget _hoverAction(
     EdgeInsetsGeometry padding = const EdgeInsets.all(4.0)}) {
   final hover = false.obs;
   final deco = BoxDecoration(
-    color: Theme.of(context).colorScheme.background,
-    borderRadius: BorderRadius.circular(6),
+    color: LiquidGlassPalette.hoverPillBg(context),
+    borderRadius: BorderRadius.circular(10),
   );
   return Tooltip(
     message: toolTip,
