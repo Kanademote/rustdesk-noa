@@ -274,9 +274,13 @@ jobs:
             clang \
             cmake \
             curl \
+            gcc-multilib \
             git \
             g++ \
+            g++-multilib \
+            libc6-dev \
             libclang-dev \
+            libunwind-dev \
             llvm-dev \
             nasm \
             ninja-build \
@@ -386,7 +390,7 @@ jobs:
 
   build-macos-arm64:
     name: build macOS arm64
-    needs: [generate-bridge, flutter-check]
+    needs: [generate-bridge, flutter-check, build-ios-unsigned]
     runs-on: macos-15
     steps:
       - name: Export GitHub Actions cache environment variables
@@ -413,7 +417,7 @@ jobs:
           if ! command -v pkg-config &>/dev/null; then
             brew install pkg-config
           fi
-          wget https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
+          curl -fLO https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
           echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  nasm-2.16.03-macosx.zip" | shasum -a 256 -c -
           unzip nasm-2.16.03-macosx.zip
           sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
